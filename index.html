@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Color Thief — Spot the Stolen Color!</title>
+  <meta name="description" content="A playful art-heist memory game: memorize a colorful SVG painting, watch one color vanish, and catch the Color Thief before the next hue disappears.">
+  <meta name="theme-color" content="#1e1b4b">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <!-- Shared Top Utility Bar (always compact) -->
+  <div class="app-shell">
+    <!-- START SCREEN -->
+    <main id="screen-start" class="screen screen--active" aria-label="Color Thief start screen">
+      <header class="start-topbar">
+        <span class="heist-badge">ART HEIST EDITION</span>
+        <div class="utility-btns">
+          <button type="button" class="icon-btn" id="btn-mute-start" data-action="toggle-mute" aria-label="Toggle sound" aria-pressed="false" title="Toggle sound (M)">
+            <span class="icon-sound-on" aria-hidden="true">🔊</span>
+            <span class="icon-sound-off" aria-hidden="true">🔇</span>
+          </button>
+          <button type="button" class="icon-btn" id="btn-theme-start" data-action="toggle-theme" aria-label="Toggle dark or light theme" title="Toggle theme">
+            <span class="icon-theme-sun" aria-hidden="true">☀️</span>
+            <span class="icon-theme-moon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="start-hero">
+        <div class="mascot-stage" aria-hidden="true">
+          <div class="mascot mascot--peek" id="start-mascot"></div>
+          <div class="floating-swatch swatch-1"></div>
+          <div class="floating-swatch swatch-2"></div>
+          <div class="floating-swatch swatch-3"></div>
+          <div class="floating-swatch swatch-4"></div>
+        </div>
+
+        <h1 class="game-title">
+          <span class="title-color">Color</span>
+          <span class="title-thief">Thief</span>
+        </h1>
+        <p class="tagline">A sneaky thief is draining the gallery. Catch which color vanished!</p>
+      </section>
+
+      <section class="start-panel card">
+        <h2 class="panel-label">How to play</h2>
+        <ul class="rules-list">
+          <li><span class="rule-num">1</span><span><strong>Memorize</strong> the colorful painting before the lights dim.</span></li>
+          <li><span class="rule-num">2</span><span><strong>Spot the theft</strong> as one color slowly fades to gray.</span></li>
+          <li><span class="rule-num">3</span><span><strong>Pick fast</strong> for speed &amp; streak bonuses. 3 lives, 5 thefts per scene.</span></li>
+        </ul>
+
+        <div class="difficulty-block">
+          <span class="panel-label">Select difficulty</span>
+          <div class="difficulty-grid" role="radiogroup" aria-label="Difficulty">
+            <button type="button" class="diff-btn" data-difficulty="easy" role="radio" aria-checked="false">
+              <span class="diff-name">Easy</span>
+              <span class="diff-meta">6s peek · 4 choices · 10s</span>
+            </button>
+            <button type="button" class="diff-btn diff-btn--selected" data-difficulty="medium" role="radio" aria-checked="true">
+              <span class="diff-name">Medium</span>
+              <span class="diff-meta">5s peek · 4 choices · 7s</span>
+            </button>
+            <button type="button" class="diff-btn" data-difficulty="hard" role="radio" aria-checked="false">
+              <span class="diff-name">Hard</span>
+              <span class="diff-meta">4s peek · 6 choices · Curtain</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button type="button" class="btn btn--primary btn--lg" id="btn-play">
+            <span>Start Heist</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <p class="best-line">Best score (<span id="start-best-diff">Medium</span>): <strong id="start-best-score">0</strong></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- GAME SCREEN -->
+    <main id="screen-game" class="screen" aria-label="Color Thief game screen" hidden>
+      <header class="game-hud">
+        <div class="hud-left">
+          <button type="button" class="icon-btn icon-btn--sm" id="btn-home" data-action="go-home" aria-label="Back to menu" title="Menu">
+            <span aria-hidden="true">←</span>
+          </button>
+          <div class="stat-pill stat-pill--score" aria-live="polite">
+            <span class="stat-label">Score</span>
+            <strong class="stat-value" id="hud-score">0</strong>
+          </div>
+          <div class="stat-pill stat-pill--streak" id="streak-pill" aria-live="polite">
+            <span class="stat-label">Streak</span>
+            <strong class="stat-value" id="hud-streak">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="lives-box" id="hud-lives" aria-label="3 lives remaining">
+            <span class="heart heart--full" aria-hidden="true">♥</span>
+            <span class="heart heart--full" aria-hidden="true">♥</span>
+            <span class="heart heart--full" aria-hidden="true">♥</span>
+          </div>
+          <button type="button" class="icon-btn icon-btn--sm" id="btn-mute-game" data-action="toggle-mute" aria-label="Toggle sound" aria-pressed="false" title="Toggle sound (M)">
+            <span class="icon-sound-on" aria-hidden="true">🔊</span>
+            <span class="icon-sound-off" aria-hidden="true">🔇</span>
+          </button>
+          <button type="button" class="icon-btn icon-btn--sm" id="btn-theme-game" data-action="toggle-theme" aria-label="Toggle dark or light theme" title="Toggle theme">
+            <span class="icon-theme-sun" aria-hidden="true">☀️</span>
+            <span class="icon-theme-moon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="game-body">
+        <!-- Left/Top column: gallery painting + status -->
+        <section class="gallery-col">
+          <div class="phase-bar">
+            <div class="phase-info">
+              <div class="mini-mascot" id="game-mascot" aria-hidden="true"></div>
+              <span class="phase-text" id="phase-text" aria-live="polite">Memorize the painting!</span>
+            </div>
+            <div class="scene-meta">
+              <span class="scene-name" id="scene-name">Beach</span>
+              <span class="theft-pill" id="theft-counter">1/5</span>
+            </div>
+          </div>
+
+          <div class="timer-track" role="progressbar" aria-label="Round timer" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="timer-track">
+            <div class="timer-fill" id="timer-fill"></div>
+          </div>
+
+          <div class="frame-stage">
+            <div class="gallery-frame" id="gallery-frame">
+              <div class="frame-mat">
+                <div class="svg-viewport" id="svg-viewport">
+                  <!-- Inline SVG scene injected here -->
+                </div>
+                <!-- Hard mode curtain -->
+                <div class="heist-curtain" id="heist-curtain" aria-hidden="true">
+                  <div class="curtain-pattern"></div>
+                  <div class="curtain-content">
+                    <div class="curtain-mascot" id="curtain-mascot"></div>
+                    <p class="curtain-label">Shh… a color is vanishing!</p>
+                  </div>
+                </div>
+                <!-- Floating feedback stamp -->
+                <div class="feedback-toast" id="feedback-toast" aria-live="assertive" hidden></div>
+                <!-- Scene transition banner -->
+                <div class="scene-banner" id="scene-banner" aria-live="polite" hidden>
+                  <span class="banner-kicker">Scene Cleared!</span>
+                  <strong class="banner-title" id="banner-title">Next Painting</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right/Bottom column: choices -->
+        <section class="choices-col" aria-label="Color choices">
+          <div class="choices-header">
+            <span class="choices-prompt" id="choices-prompt">Which color was stolen?</span>
+            <span class="kbd-hint" aria-hidden="true">Keys 1–4</span>
+          </div>
+          <div class="choices-grid" id="choices-grid" data-count="4" role="group" aria-label="Answer choices">
+            <!-- Buttons injected dynamically -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- GAME OVER SCREEN -->
+    <main id="screen-gameover" class="screen" aria-label="Game over screen" hidden>
+      <div class="gameover-card card">
+        <div class="gameover-mascot" id="gameover-mascot" aria-hidden="true"></div>
+        <span class="heist-badge heist-badge--dark" id="gameover-badge">CASE CLOSED</span>
+        <h2 class="gameover-title" id="gameover-title">The Thief Escaped!</h2>
+        <p class="gameover-sub" id="gameover-sub">You ran out of lives—ready for a rematch?</p>
+
+        <div class="score-summary">
+          <div class="summary-box summary-box--primary">
+            <span class="summary-label">Score</span>
+            <strong class="summary-value" id="go-score">0</strong>
+          </div>
+          <div class="summary-box">
+            <span class="summary-label">Best (<span id="go-diff-label">Medium</span>)</span>
+            <strong class="summary-value" id="go-best">0</strong>
+            <span class="new-best-tag" id="go-new-best" hidden>NEW BEST!</span>
+          </div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <strong id="go-caught">0</strong>
+            <span>Caught</span>
+          </div>
+          <div class="mini-stat">
+            <strong id="go-scenes">0</strong>
+            <span>Scenes</span>
+          </div>
+          <div class="mini-stat">
+            <strong id="go-streak">0</strong>
+            <span>Max Streak</span>
+          </div>
+        </div>
+
+        <div class="gameover-actions">
+          <button type="button" class="btn btn--primary btn--lg" id="btn-play-again">
+            <span>Play Again</span>
+            <span class="btn-arrow" aria-hidden="true">↻</span>
+          </button>
+          <button type="button" class="btn btn--secondary" id="btn-change-diff">Change Difficulty</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
